@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Master Gate / Global Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 3. Entity Validations
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email']) &&
+             data.keys().size() <= 6 &&
+             data.uid == request.auth.uid &&
+             data.displayName is string && data.displayName.size() <= 50 &&
+             data.email is string && data.email.size() <= 100;
+    }
+
+    function isValidChat(data) {
+      return data.keys().hasAll(['participantIds', 'type', 'createdAt']) &&
+             data.participantIds is list && data.participantIds.size() >= 1 && data.participantIds.size() <= 100 &&
+             data.participantIds.hasAny([request.auth.uid]) &&
+             data.type in ['dm', 'group'] &&
+             data.createdAt == request.time;
+    }
+
+    function isValidMessage(data, chatId) {
+      return data.keys().hasAll(['chatId', 'senderId', 'text', 'timestamp', 'type']) &&
+             data.chatId == chatId &&
+             data.senderId == request.auth.uid &&
+             data.text is string && data.text.size() <= 5000 &&
+             data.timestamp == request.time &&
+             data.type in ['text', 'image', 'system'];
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Allow global directory search for authenticated users
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'status', 'lastSeen']);
+    }
+
+    match /chats/{chatId} {
+      allow get: if isSignedIn() && existing().participantIds.hasAny([request.auth.uid]);
+      allow list: if isSignedIn() && resource.data.participantIds.hasAny([request.auth.uid]);
+      allow create: if isSignedIn() && isValidChat(incoming());
+      allow update: if isSignedIn() && existing().participantIds.hasAny([request.auth.uid]) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'participantIds', 'typingState', 'draftMessages']);
+      allow delete: if isSignedIn() && existing().participantIds.hasAny([request.auth.uid]);
+      
+      match /messages/{messageId} {
+        allow list: if isSignedIn() && get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds.hasAny([request.auth.uid]);
+        allow create: if isSignedIn() && 
+                        get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds.hasAny([request.auth.uid]) &&
+                        isValidMessage(incoming(), chatId);
+        allow update: if false;
+        allow delete: if isSignedIn() && existing().senderId == request.auth.uid;
+      }
+    }
+  }
+}

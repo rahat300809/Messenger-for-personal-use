@@ -1,0 +1,6 @@
+{
+  "name": "EtherChat",
+  "description": "A high-performance messaging app combining the elegance of iMessage with the functional power of Telegram, powered by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

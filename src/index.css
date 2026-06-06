@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  
+  --color-page-bg: #0B0E14;
+  --color-card-bg: #1C212D;
+  --color-card-border: #2D3446;
+  --color-brand-blue: #24A1DE;
+  --color-brand-green: #34D399;
+}
+
+@layer base {
+  body {
+    @apply antialiased text-white bg-page-bg;
+  }
+}
+
