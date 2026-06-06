@@ -1,20 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# InnoSphere Messenger
 
-# Run and deploy your AI Studio app
+A real-time chat application built using WebSocket technology that enables instant communication between users with minimal latency.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/8305fe2f-3fb3-4464-b9a4-f3eb5a1371b6
+* Real-time messaging
+* Live typing indicators ("User is typing...")
+* WebSocket-based communication
+* Fast message delivery
+* Responsive user interface
+* Multiple user support
+* Lightweight and efficient architecture
+* Low-latency communication
 
-## Run Locally
+## Technologies Used
 
-**Prerequisites:**  Node.js
+* WebSocket
+* JavaScript
+* HTML5
+* CSS3
+* Firebase Hosting
 
+## Project Objective
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The goal of this project is to understand and implement real-time communication systems using WebSockets while building a practical messaging platform.
+
+## Live Demo
+
+https://innosphere300809.web.app/
+
+## Future Improvements
+
+* User Authentication
+* Message History Storage
+* File Sharing
+* Online/Offline Status
+* Group Chat
+* End-to-End Encryption
+
+## Author
+
+Rahat Mahamud
+Computer Science & Engineering
+Daffodil International University
